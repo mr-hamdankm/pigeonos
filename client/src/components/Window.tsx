@@ -36,7 +36,7 @@ export default function Window({
 
   return (
     <div
-      className={`retro-window absolute ${isVirusWindow ? 'virus-spin' : ''} ${
+      className={`retro-window absolute ${
         isFocused ? 'window-focused' : 'window-unfocused'
       }`}
       style={{
