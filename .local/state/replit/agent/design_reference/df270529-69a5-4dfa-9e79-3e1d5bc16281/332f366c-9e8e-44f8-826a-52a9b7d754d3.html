@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breadcrumbs OS - The Operating System for Lost Pigeons</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'retro-silver': '#C0C0C0',
+                    'retro-teal': '#008080',
+                    'retro-navy': '#000080',
+                    'breadcrumb-yellow': '#FFFF00',
+                    'pigeon-gray': '#8B8680'
+                },
+                fontFamily: {
+                    'pixel': ['Courier New', 'monospace']
+                }
+            }
+        }
+    };
+    </script>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            cursor: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), auto;
+        }
+        
+        .retro-window {
+            border: 2px outset #C0C0C0;
+            background: #C0C0C0;
+        }
+        
+        .retro-button {
+            border: 1px outset #C0C0C0;
+            background: #C0C0C0;
+            transition: all 0.1s;
+        }
+        
+        .retro-button:hover {
+            background: #D0D0D0;
+        }
+        
+        .retro-button:active {
+            border: 1px inset #C0C0C0;
+            background: #B0B0B0;
+        }
+        
+        .window-title {
+            background: linear-gradient(90deg, #000080 0%, #0000A0 100%);
+            color: white;
+        }
+        
+        .taskbar {
+            background: linear-gradient(180deg, #C0C0C0 0%, #A0A0A0 100%);
+            border-top: 1px solid #FFFFFF;
+        }
+        
+        .pixel-icon {
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+        }
+        
+        @keyframes spin-virus {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .virus-spin {
+            animation: spin-virus 2s linear infinite;
+        }
+        
+        .breadcrumb-trail {
+            background: radial-gradient(circle, rgba(255,255,0,0.8) 0%, rgba(255,255,0,0.3) 50%, transparent 100%);
+        }
+        
+        .pigeon-cursor {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><text y="14" font-size="14">🐦</text></svg>'), auto;
+        }
+    </style>
+</head>
+<body class="bg-teal-600 h-screen overflow-hidden select-none pigeon-cursor">
+    <!-- Desktop Background -->
+    <div class="relative w-full h-full" style="background: linear-gradient(45deg, #008080 25%, transparent 25%), linear-gradient(-45deg, #008080 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #008080 75%), linear-gradient(-45deg, transparent 75%, #008080 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px;">
+        
+        <!-- Desktop Icons -->
+        <div class="absolute top-4 left-4 space-y-4">
+            <!-- @COMPONENT: DesktopIcon [icon, label, clickable] -->
+            <div class="flex flex-col items-center w-16 text-white text-xs cursor-pointer hover:bg-blue-500 hover:bg-opacity-30 p-1 rounded">
+                <div class="text-2xl mb-1">🗺️</div>
+                <span class="text-center">BNS Map</span>
+            </div>
+            
+            <div class="flex flex-col items-center w-16 text-white text-xs cursor-pointer hover:bg-blue-500 hover:bg-opacity-30 p-1 rounded">
+                <div class="text-2xl mb-1">📧</div>
+                <span class="text-center">PigeonMail</span>
+            </div>
+            
+            <div class="flex flex-col items-center w-16 text-white text-xs cursor-pointer hover:bg-blue-500 hover:bg-opacity-30 p-1 rounded">
+                <div class="text-2xl mb-1">🌤️</div>
+                <span class="text-center">Weather</span>
+            </div>
+            
+            <div class="flex flex-col items-center w-16 text-white text-xs cursor-pointer hover:bg-blue-500 hover:bg-opacity-30 p-1 rounded">
+                <div class="text-2xl mb-1">👥</div>
+                <span class="text-center">Swarm</span>
+            </div>
+            <!-- @END_COMPONENT: DesktopIcon -->
+        </div>
+
+        <!-- BNS (Breadcrumb Navigation System) Window -->
+        <!-- @COMPONENT: BNSWindow [draggable, resizable] -->
+        <div class="retro-window absolute top-16 left-32 w-96 h-80" data-mock="true">
+            <div class="window-title px-2 py-1 flex justify-between items-center text-sm font-bold">
+                <span>🗺️ Breadcrumb Navigation System v2.3</span>
+                <div class="flex space-x-1">
+                    <button class="retro-button px-1 text-xs">─</button>
+                    <button class="retro-button px-1 text-xs">□</button>
+                    <button class="retro-button px-1 text-xs">✕</button>
+                </div>
+            </div>
+            <div class="bg-gray-100 p-2 h-full">
+                <div class="text-xs mb-2 border-b border-gray-400 pb-1">
+                    <span class="bg-gray-200 px-1 border border-gray-400">File</span>
+                    <span class="bg-gray-200 px-1 border border-gray-400">View</span>
+                    <span class="bg-gray-200 px-1 border border-gray-400">Breadcrumbs</span>
+                    <span class="bg-gray-200 px-1 border border-gray-400">Help</span>
+                </div>
+                
+                <!-- Map Display -->
+                <div class="relative bg-green-200 border-2 inset border-gray-400 h-48 overflow-hidden">
+                    <!-- Park Map Background -->
+                    <div class="absolute inset-0">
+                        <!-- Paths -->
+                        <div class="absolute top-12 left-4 w-80 h-1 bg-gray-400"></div>
+                        <div class="absolute top-12 left-20 w-1 h-32 bg-gray-400"></div>
+                        <div class="absolute top-32 left-4 w-60 h-1 bg-gray-400"></div>
+                        
+                        <!-- Park Benches -->
+                        <div class="absolute top-8 left-16 w-4 h-2 bg-amber-700" title="Bench #1"></div>
+                        <div class="absolute top-28 left-32 w-4 h-2 bg-amber-700" title="Bench #2"></div>
+                        <div class="absolute top-36 left-8 w-4 h-2 bg-amber-700" title="Bench #3"></div>
+                        
+                        <!-- Statues -->
+                        <div class="absolute top-20 left-48 w-3 h-3 bg-gray-600 rounded-full" title="Lincoln Statue"></div>
+                        <div class="absolute top-8 left-64 w-3 h-3 bg-gray-600 rounded-full" title="Pigeon Memorial"></div>
+                        
+                        <!-- Breadcrumb Trails (Heatmap) -->
+                        <div class="breadcrumb-trail absolute top-10 left-18 w-8 h-8 rounded-full"></div>
+                        <div class="breadcrumb-trail absolute top-30 left-34 w-6 h-6 rounded-full"></div>
+                        <div class="breadcrumb-trail absolute top-14 left-50 w-10 h-10 rounded-full"></div>
+                        
+                        <!-- Bread Locations -->
+                        <div class="absolute top-16 left-22 text-xs">🍞</div>
+                        <div class="absolute top-24 left-40 text-xs">🥖</div>
+                        <div class="absolute top-32 left-12 text-xs">🥯</div>
+                    </div>
+                </div>
+                
+                <!-- Status Bar -->
+                <div class="mt-2 text-xs bg-gray-200 border border-gray-400 p-1">
+                    <span class="text-green-600">● CONNECTED</span> | 
+                    <span data-bind="breadcrumb.count">247 active trails</span> | 
+                    <span data-bind="location.current">Zone 3 (High Carb Density)</span>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: BNSWindow -->
+
+        <!-- Weather Alert Window -->
+        <!-- @COMPONENT: WeatherWindow [real-time updates] -->
+        <div class="retro-window absolute top-24 left-96 w-80 h-48" data-mock="true">
+            <div class="window-title px-2 py-1 flex justify-between items-center text-sm font-bold">
+                <span>🌤️ Pigeon Weather Service</span>
+                <div class="flex space-x-1">
+                    <button class="retro-button px-1 text-xs">─</button>
+                    <button class="retro-button px-1 text-xs">✕</button>
+                </div>
+            </div>
+            <div class="bg-gray-100 p-2 h-full text-xs">
+                <div class="border border-gray-400 bg-white p-2 h-full overflow-y-auto">
+                    <!-- Current Conditions -->
+                    <div class="mb-3 pb-2 border-b border-gray-300">
+                        <div class="font-bold text-sm mb-1">Current Conditions - Zone 6</div>
+                        <div class="flex items-center">
+                            <span class="text-lg mr-2">🌦️</span>
+                            <div>
+                                <div>Mild drizzle. Good for reflective thinking.</div>
+                                <div class="text-gray-600">Temp: 64°F | Wind: 3mph NE</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Alerts -->
+                    <div class="space-y-2">
+                        <div class="bg-red-100 border border-red-300 p-2 rounded">
+                            <div class="font-bold text-red-700">⚠️ THREAT ALERT</div>
+                            <div>Too many kids with water guns in Zone 6. Abort mission.</div>
+                        </div>
+                        
+                        <div class="bg-yellow-100 border border-yellow-300 p-2 rounded">
+                            <div class="font-bold text-yellow-700">🍞 BREAD ALERT</div>
+                            <div>Fresh bagels spotted near Central Fountain. High competition expected.</div>
+                        </div>
+                        
+                        <div class="bg-green-100 border border-green-300 p-2 rounded">
+                            <div class="font-bold text-green-700">✅ ALL CLEAR</div>
+                            <div>Zone 2 bench area optimal for landing. Elderly humans feeding pigeons.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: WeatherWindow -->
+
+        <!-- PigeonMail Window -->
+        <!-- @COMPONENT: PigeonMailWindow [encrypted messaging] -->
+        <div class="retro-window absolute top-32 left-48 w-96 h-64" data-mock="true">
+            <div class="window-title px-2 py-1 flex justify-between items-center text-sm font-bold">
+                <span>📧 PigeonMail Pro - Encrypted Coo-Messages</span>
+                <div class="flex space-x-1">
+                    <button class="retro-button px-1 text-xs">─</button>
+                    <button class="retro-button px-1 text-xs">□</button>
+                    <button class="retro-button px-1 text-xs">✕</button>
+                </div>
+            </div>
+            <div class="bg-gray-100 p-2 h-full text-xs">
+                <div class="flex h-full">
+                    <!-- Sidebar -->
+                    <div class="w-24 border-r border-gray-400 pr-2">
+                        <div class="space-y-1">
+                            <div class="retro-button p-1 text-center cursor-pointer">Inbox (3)</div>
+                            <div class="retro-button p-1 text-center cursor-pointer">Sent</div>
+                            <div class="retro-button p-1 text-center cursor-pointer">Flock</div>
+                            <div class="retro-button p-1 text-center cursor-pointer">Alerts</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Message List -->
+                    <div class="flex-1 pl-2">
+                        <div class="bg-white border border-gray-400 h-full p-1">
+                            <div class="space-y-1">
+                                <div class="bg-blue-100 p-1 cursor-pointer border-b border-gray-200">
+                                    <div class="font-bold">GrayWing47</div>
+                                    <div class="truncate">Coo coo! Found premium sourdough crumbs near...</div>
+                                    <div class="text-gray-500 text-xs">2 min ago</div>
+                                </div>
+                                
+                                <div class="p-1 cursor-pointer border-b border-gray-200 hover:bg-gray-50">
+                                    <div class="font-bold">FlockLeader1</div>
+                                    <div class="truncate">Emergency: Cat spotted in Zone 4. Evacuate immedia...</div>
+                                    <div class="text-gray-500 text-xs">15 min ago</div>
+                                </div>
+                                
+                                <div class="p-1 cursor-pointer border-b border-gray-200 hover:bg-gray-50">
+                                    <div class="font-bold">BreadHunter</div>
+                                    <div class="truncate">Weekly swarm coordination meeting - Sunday 3PM...</div>
+                                    <div class="text-gray-500 text-xs">1 hour ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: PigeonMailWindow -->
+
+        <!-- Multiplayer Swarm Coordination -->
+        <!-- @COMPONENT: SwarmWindow [real-time coordination] -->
+        <div class="retro-window absolute top-12 right-12 w-72 h-56" data-mock="true">
+            <div class="window-title px-2 py-1 flex justify-between items-center text-sm font-bold">
+                <span>👥 Swarm Coordinator v1.7</span>
+                <div class="flex space-x-1">
+                    <button class="retro-button px-1 text-xs">─</button>
+                    <button class="retro-button px-1 text-xs">✕</button>
+                </div>
+            </div>
+            <div class="bg-gray-100 p-2 h-full text-xs">
+                <div class="bg-white border border-gray-400 h-full p-2">
+                    <div class="mb-2">
+                        <div class="font-bold border-b border-gray-300 pb-1 mb-2">Active Swarm: "Operation Bagel"</div>
+                        <div class="text-xs text-gray-600 mb-2">Target: Central Park Fountain | ETA: 14:30</div>
+                    </div>
+                    
+                    <!-- Connected Pigeons -->
+                    <div class="space-y-1 mb-3">
+                        <div class="flex items-center justify-between">
+                            <span>🐦 GrayWing47</span>
+                            <span class="text-green-600">●</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>🐦 FlockLeader1</span>
+                            <span class="text-green-600">●</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>🐦 BreadHunter</span>
+                            <span class="text-yellow-600">●</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>🐦 CrumbSeeker</span>
+                            <span class="text-red-600">●</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Formation Pattern -->
+                    <div class="border border-gray-300 p-2 bg-gray-50">
+                        <div class="text-xs font-bold mb-1">Formation: V-Pattern</div>
+                        <div class="flex justify-center items-center space-x-1">
+                            <div class="text-xs">🐦</div>
+                            <div class="flex flex-col space-y-0.5">
+                                <div class="text-xs">🐦</div>
+                                <div class="text-xs">🐦</div>
+                            </div>
+                            <div class="flex flex-col space-y-0.5">
+                                <div class="text-xs">🐦</div>
+                                <div class="text-xs">🐦</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-2 flex space-x-1">
+                        <button class="retro-button px-2 py-1 text-xs">Join Swarm</button>
+                        <button class="retro-button px-2 py-1 text-xs">Abort</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: SwarmWindow -->
+
+        <!-- Bird Flu.exe Virus Alert -->
+        <!-- @COMPONENT: VirusAlert [spinning animation effect] -->
+        <div class="retro-window absolute top-72 left-64 w-80 h-32 virus-spin" data-mock="true" id="virusWindow">
+            <div class="window-title px-2 py-1 flex justify-between items-center text-sm font-bold bg-red-600">
+                <span>⚠️ SYSTEM ALERT - Bird Flu.exe</span>
+                <div class="flex space-x-1">
+                    <button class="retro-button px-1 text-xs">✕</button>
+                </div>
+            </div>
+            <div class="bg-red-100 p-2 h-full text-xs text-center flex items-center justify-center">
+                <div>
+                    <div class="text-lg mb-2">🦠 BIRD FLU.EXE DETECTED</div>
+                    <div class="text-red-700 font-bold">Your system is now spinning in circles!</div>
+                    <div class="mt-2">
+                        <button class="retro-button px-3 py-1" onclick="stopVirus()">Download Antiviral Seed.exe</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: VirusAlert -->
+
+        <!-- File Browser Window -->
+        <!-- @COMPONENT: FileBrowser [pigeon-themed folders] -->
+        <div class="retro-window absolute top-44 right-32 w-64 h-48" data-mock="true">
+            <div class="window-title px-2 py-1 flex justify-between items-center text-sm font-bold">
+                <span>📁 My Computer</span>
+                <div class="flex space-x-1">
+                    <button class="retro-button px-1 text-xs">─</button>
+                    <button class="retro-button px-1 text-xs">□</button>
+                    <button class="retro-button px-1 text-xs">✕</button>
+                </div>
+            </div>
+            <div class="bg-gray-100 p-2 h-full text-xs">
+                <div class="bg-white border border-gray-400 h-full p-1 overflow-y-auto">
+                    <div class="space-y-1">
+                        <div class="flex items-center space-x-2 p-1 hover:bg-blue-100 cursor-pointer">
+                            <span>📁</span>
+                            <span>Breadcrumb Maps</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-1 hover:bg-blue-100 cursor-pointer">
+                            <span>📁</span>
+                            <span>Flight Logs</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-1 hover:bg-blue-100 cursor-pointer">
+                            <span>📁</span>
+                            <span>Coo Recordings</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-1 hover:bg-blue-100 cursor-pointer">
+                            <span>📁</span>
+                            <span>Nest Photos</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-1 hover:bg-blue-100 cursor-pointer">
+                            <span>📄</span>
+                            <span>Bird_Flu.exe</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-1 hover:bg-blue-100 cursor-pointer">
+                            <span>📄</span>
+                            <span>Antiviral_Seed.exe</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-1 hover:bg-blue-100 cursor-pointer">
+                            <span>📄</span>
+                            <span>Migration_Routes.map</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: FileBrowser -->
+
+        <!-- Taskbar -->
+        <!-- @COMPONENT: Taskbar [windows management, system tray] -->
+        <div class="taskbar absolute bottom-0 left-0 right-0 h-8 flex items-center justify-between px-1">
+            <!-- Start Button -->
+            <button class="retro-button px-2 py-1 text-xs font-bold flex items-center space-x-1 hover:bg-gray-300">
+                <span>🐦</span>
+                <span>Start</span>
+            </button>
+            
+            <!-- Running Programs -->
+            <div class="flex space-x-1 flex-1 ml-2">
+                <button class="retro-button px-2 py-1 text-xs bg-blue-200">🗺️ BNS</button>
+                <button class="retro-button px-2 py-1 text-xs">🌤️ Weather</button>
+                <button class="retro-button px-2 py-1 text-xs">📧 Mail</button>
+                <button class="retro-button px-2 py-1 text-xs">👥 Swarm</button>
+                <button class="retro-button px-2 py-1 text-xs bg-red-200">⚠️ Virus</button>
+            </div>
+            
+            <!-- System Tray -->
+            <div class="flex items-center space-x-2 text-xs">
+                <div class="flex items-center space-x-1">
+                    <span>🔊</span>
+                    <span>📶</span>
+                    <span>🐦</span>
+                </div>
+                <div class="border-l border-gray-400 pl-2">
+                    <span data-bind="current.time">2:47 PM</span>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Taskbar -->
+    </div>
+
+    <script>
+        (function() {
+            // TODO: Implement real window dragging, resizing, and state management
+            // TODO: Connect to real weather API for pigeon-specific alerts
+            // TODO: Implement real-time messaging system for PigeonMail
+            // TODO: Add sound effects for authentic pigeon experience
+            
+            // Simple virus effect toggle
+            window.stopVirus = function() {
+                const virusWindow = document.getElementById('virusWindow');
+                if (virusWindow) {
+                    virusWindow.classList.remove('virus-spin');
+                    virusWindow.style.display = 'none';
+                }
+            };
+            
+            // Update clock every second
+            function updateClock() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const timeElements = document.querySelectorAll('[data-bind="current.time"]');
+                timeElements.forEach(el => el.textContent = timeString);
+            }
+            
+            setInterval(updateClock, 1000);
+            updateClock(); // Initial call
+            
+            // Simulate breadcrumb count updates
+            let breadcrumbCount = 247;
+            setInterval(function() {
+                breadcrumbCount += Math.floor(Math.random() * 10) - 5;
+                if (breadcrumbCount < 100) breadcrumbCount = 100;
+                const countElements = document.querySelectorAll('[data-bind="breadcrumb.count"]');
+                countElements.forEach(el => el.textContent = `${breadcrumbCount} active trails`);
+            }, 3000);
+            
+            // Add window focus effects
+            document.querySelectorAll('.retro-window').forEach(window => {
+                window.addEventListener('click', function() {
+                    // Remove focus from all windows
+                    document.querySelectorAll('.retro-window').forEach(w => {
+                        w.style.zIndex = '10';
+                        w.querySelector('.window-title').style.background = 'linear-gradient(90deg, #808080 0%, #A0A0A0 100%)';
+                    });
+                    
+                    // Focus this window
+                    this.style.zIndex = '20';
+                    this.querySelector('.window-title').style.background = 'linear-gradient(90deg, #000080 0%, #0000A0 100%)';
+                });
+            });
+            
+            // Pigeon-themed notifications
+            const notifications = [
+                "🍞 New breadcrumbs detected in Zone 3!",
+                "⚠️ Cat alert: Fluffy spotted near bench #7",
+                "📧 You have new coo-mail from GrayWing47",
+                "🌧️ Light drizzle - perfect for worm hunting!"
+            ];
+            
+            function showNotification() {
+                const notification = notifications[Math.floor(Math.random() * notifications.length)];
+                // TODO: Implement proper notification system
+                console.log('Pigeon Notification:', notification);
+            }
+            
+            // Show random notifications
+            setInterval(showNotification, 15000);
+        })();
+    </script>
+</body>
+</html>
